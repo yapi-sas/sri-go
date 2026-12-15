@@ -18,7 +18,7 @@ comprobantes.
 | `comprobante` | Tipos comunes: `Emisor`, `Receptor`, `Impuesto`, `Numeracion`, ambientes y códigos del SRI. |
 | `factura` | XML de la factura (codDoc 01, esquema 2.1.0). |
 | `notacredito` | XML de la nota de crédito (codDoc 04, esquema 1.1.0). |
-| `firma` | Firma XAdES-BES envuelta (RSA-SHA256) con un `.p12`. Si el `.p12` no trae la cadena de la CA, la descarga una vez por AIA y la cachea. |
+| `firma` | Firma XAdES-BES envuelta (RSA-SHA256) con un `.p12`. Si el `.p12` no trae la cadena de la CA, la descarga una vez por AIA y la cachea; el cliente por defecto solo se conecta a direcciones públicas de internet (protección contra SSRF). |
 | `sri` | Cliente SOAP de recepción y autorización, con timeouts por fase, un circuit breaker por operación y ambiente, y un observador para auditar cada intercambio. |
 | `ride` | RIDE en PDF de una factura autorizada: código de barras Code-128 de la clave, QR al portal del SRI y fuentes embebidas. |
 

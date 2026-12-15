@@ -20,7 +20,9 @@ import (
 	"fmt"
 	"io"
 	"math/rand/v2"
+	"net"
 	"net/http"
+	"net/url"
 	"regexp"
 	"strings"
 	"sync"
@@ -30,6 +32,8 @@ import (
 	dsig "github.com/russellhaering/goxmldsig"
 	xades "github.com/yapi-sas/go-xades-sri"
 	"software.sslmate.com/src/go-pkcs12"
+
+	"github.com/yapi-sas/sri-go/internal/netguard"
 )
 
 // Firmante signs documents with one certificate. It is safe for concurrent
@@ -54,8 +58,14 @@ type Opcion func(*Firmante)
 // make outbound requests.
 func SinDescargaAIA() Opcion { return func(f *Firmante) { f.descargarAIA = false } }
 
-// ConClienteHTTP sets the client used to download the certificate chain. The
-// default has a 10-second timeout.
+// ConClienteHTTP sets the client used to download the certificate chain.
+//
+// The default client only connects to public internet addresses, ignores
+// proxy environment variables, follows at most three redirects and gives up
+// after 10 seconds. The AIA URL is written by whoever issued the certificate,
+// and a self-signed certificate is issued by whoever holds it: a client passed
+// here replaces those checks, so it must keep them if the certificates come
+// from people the host does not control.
 func ConClienteHTTP(c *http.Client) Opcion { return func(f *Firmante) { f.http = c } }
 
 // ConReloj sets the clock that dates the signature (xades:SigningTime).
@@ -78,7 +88,7 @@ func Nuevo(key *rsa.PrivateKey, cert *x509.Certificate, cadena []*x509.Certifica
 		cert:         cert,
 		cadena:       append([]*x509.Certificate(nil), cadena...),
 		descargarAIA: true,
-		http:         &http.Client{Timeout: 10 * time.Second},
+		http:         defaultHTTPClient(),
 		reloj:        time.Now,
 	}
 	for _, o := range opts {
@@ -284,6 +294,42 @@ func base64LineWrap(data []byte) string {
 	return b.String()
 }
 
+// defaultHTTPClient returns the client that downloads the chain when the
+// caller gives none: it dials only public addresses, checked by netguard on
+// every connection (after DNS, and again on each redirect), and uses no proxy,
+// because through a proxy the address dialed is the proxy's, not the target's.
+func defaultHTTPClient() *http.Client {
+	dialer := &net.Dialer{
+		Timeout: 5 * time.Second,
+		Control: netguard.Control(netguard.IsPublic),
+	}
+	return &http.Client{
+		Timeout: 10 * time.Second,
+		Transport: &http.Transport{
+			Proxy:               nil,
+			DialContext:         dialer.DialContext,
+			TLSHandshakeTimeout: 5 * time.Second,
+			MaxIdleConns:        4,
+			IdleConnTimeout:     30 * time.Second,
+		},
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			if len(via) >= 3 {
+				return errors.New("too many redirects")
+			}
+			return checkScheme(req.URL)
+		},
+	}
+}
+
+// checkScheme accepts only http and https: AIA URLs may also be ldap:// or
+// file-like, and those are never followed.
+func checkScheme(u *url.URL) error {
+	if u.Scheme != "http" && u.Scheme != "https" {
+		return fmt.Errorf("unsupported AIA URL scheme %q", u.Scheme)
+	}
+	return nil
+}
+
 // fetchAIACerts follows the Authority Information Access URLs from leaf up to
 // three levels. It is best effort: it stops at the first failure and returns
 // what it has. Certificates issued in Ecuador usually come without the chain,
@@ -306,12 +352,15 @@ func fetchAIACerts(ctx context.Context, client *http.Client, leaf *x509.Certific
 }
 
 // fetchCertFromURL downloads one DER or PEM certificate.
-func fetchCertFromURL(ctx context.Context, client *http.Client, url string) (*x509.Certificate, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+func fetchCertFromURL(ctx context.Context, client *http.Client, rawURL string) (*x509.Certificate, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
 	if err != nil {
 		return nil, fmt.Errorf("build request: %w", err)
 	}
-	resp, err := client.Do(req) //nolint:gosec // the URL comes from the certificate's AIA extension
+	if err := checkScheme(req.URL); err != nil {
+		return nil, err
+	}
+	resp, err := client.Do(req) //nolint:gosec // AIA URL: scheme checked here, destination by the default client's netguard
 	if err != nil {
 		return nil, err
 	}

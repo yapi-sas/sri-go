@@ -578,3 +578,97 @@ func extractAttr(s, prefix, attr string) string {
 	}
 	return tag[i : i+j]
 }
+
+// ── AIA and SSRF ────────────────────────────────────────────────────────────
+
+// The AIA URL is written by whoever issued the certificate. With the default
+// client, a certificate pointing at an internal address (here, loopback) is
+// signed without its chain and the address is never contacted. The control
+// case, with a client that allows loopback, proves the server and the
+// certificate are otherwise good.
+func TestFirmar_DefaultClientNeverContactsInternalAIA(t *testing.T) {
+	_, ca := newCert(t, "CA de Prueba", "", true)
+	var hits atomic.Int32
+	srv := caServer(t, ca.Raw, &hits)
+	key, cert := newCert(t, "Certificado de Prueba", srv.URL, false)
+
+	for _, tc := range []struct {
+		name      string
+		opts      []Opcion
+		wantCerts int
+		wantHits  int32
+	}{
+		{"default_client", nil, 1, 0},
+		{"control_loopback_allowed", []Opcion{ConClienteHTTP(srv.Client())}, 2, 1},
+	} {
+		hits.Store(0)
+		f, err := Nuevo(key, cert, nil, tc.opts...)
+		if err != nil {
+			t.Fatalf("%s: Nuevo: %v", tc.name, err)
+		}
+		signed, err := f.Firmar(context.Background(), []byte(unsignedXML))
+		if err != nil {
+			t.Fatalf("%s: Firmar: %v", tc.name, err)
+		}
+		if n := strings.Count(string(signed), "<ds:X509Certificate>"); n != tc.wantCerts {
+			t.Errorf("%s: %d certificates embedded, want %d", tc.name, n, tc.wantCerts)
+		}
+		if got := hits.Load(); got != tc.wantHits {
+			t.Errorf("%s: AIA host hit %d times, want %d", tc.name, got, tc.wantHits)
+		}
+	}
+}
+
+type recordingTransport struct{ calls atomic.Int32 }
+
+func (r *recordingTransport) RoundTrip(*http.Request) (*http.Response, error) {
+	r.calls.Add(1)
+	return nil, errors.New("recorded")
+}
+
+// Only http and https AIA URLs leave the process, whatever client is used.
+func TestFetchCertFromURL_OnlyHTTPAndHTTPS(t *testing.T) {
+	t.Parallel()
+	for _, u := range []string{"ldap://ca.example/cn=CA", "file:///etc/passwd", "ftp://ca.example/ca.crt", "gopher://ca.example/"} {
+		rt := &recordingTransport{}
+		if _, err := fetchCertFromURL(context.Background(), &http.Client{Transport: rt}, u); err == nil {
+			t.Errorf("%s: want an error", u)
+		}
+		if rt.calls.Load() != 0 {
+			t.Errorf("%s: reached the transport", u)
+		}
+	}
+	// Control: an http URL does reach the transport.
+	rt := &recordingTransport{}
+	_, _ = fetchCertFromURL(context.Background(), &http.Client{Transport: rt}, "http://ca.example/ca.crt")
+	if rt.calls.Load() != 1 {
+		t.Fatalf("http URL reached the transport %d times, want 1", rt.calls.Load())
+	}
+}
+
+func TestDefaultHTTPClient_RedirectsAndProxy(t *testing.T) {
+	t.Setenv("HTTP_PROXY", "http://proxy.example:3128")
+	c := defaultHTTPClient()
+	tr, ok := c.Transport.(*http.Transport)
+	if !ok || tr.Proxy != nil {
+		t.Fatal("the default client must not use a proxy: the guard would check the proxy's address, not the target's")
+	}
+	req := func(raw string) *http.Request {
+		r, err := http.NewRequestWithContext(context.Background(), http.MethodGet, raw, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r
+	}
+	via := func(n int) []*http.Request { return make([]*http.Request, n) }
+
+	if err := c.CheckRedirect(req("https://ca.example/b.crt"), via(1)); err != nil {
+		t.Errorf("one https redirect: %v", err) // control
+	}
+	if err := c.CheckRedirect(req("https://ca.example/b.crt"), via(3)); err == nil {
+		t.Error("a fourth redirect was allowed")
+	}
+	if err := c.CheckRedirect(req("file:///etc/passwd"), via(1)); err == nil {
+		t.Error("a redirect to file:// was allowed")
+	}
+}

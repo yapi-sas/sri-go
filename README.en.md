@@ -18,7 +18,7 @@ decide where the sequential number, the certificate and the documents live.
 | `comprobante` | Shared types: `Emisor` (issuer), `Receptor` (buyer), `Impuesto` (tax), `Numeracion` (numbering), environments and SRI codes. |
 | `factura` | Invoice XML (codDoc 01, schema 2.1.0). |
 | `notacredito` | Credit note XML (codDoc 04, schema 1.1.0). |
-| `firma` | Enveloped XAdES-BES signature (RSA-SHA256) from a `.p12`. When the `.p12` lacks the CA chain, it is fetched once through AIA and cached. |
+| `firma` | Enveloped XAdES-BES signature (RSA-SHA256) from a `.p12`. When the `.p12` lacks the CA chain, it is fetched once through AIA and cached; the default client only connects to public internet addresses (SSRF protection). |
 | `sri` | SOAP client for reception and authorization: per-phase timeouts, one circuit breaker per operation and environment, and an observer for auditing every exchange. |
 | `ride` | RIDE PDF of an authorized invoice: Code-128 barcode of the access key, QR code to the SRI portal, embedded fonts. |
 
