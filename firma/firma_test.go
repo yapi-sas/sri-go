@@ -665,7 +665,10 @@ func TestDefaultHTTPClient_RedirectsAndProxy(t *testing.T) {
 	if err := c.CheckRedirect(req("https://ca.example/b.crt"), via(1)); err != nil {
 		t.Errorf("one https redirect: %v", err) // control
 	}
-	if err := c.CheckRedirect(req("https://ca.example/b.crt"), via(3)); err == nil {
+	if err := c.CheckRedirect(req("https://ca.example/b.crt"), via(3)); err != nil {
+		t.Errorf("a third redirect was refused: %v", err) // control: three are allowed
+	}
+	if err := c.CheckRedirect(req("https://ca.example/b.crt"), via(4)); err == nil {
 		t.Error("a fourth redirect was allowed")
 	}
 	if err := c.CheckRedirect(req("file:///etc/passwd"), via(1)); err == nil {

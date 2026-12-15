@@ -313,7 +313,7 @@ func defaultHTTPClient() *http.Client {
 			IdleConnTimeout:     30 * time.Second,
 		},
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
-			if len(via) >= 3 {
+			if len(via) > 3 { // via holds the original request too
 				return errors.New("too many redirects")
 			}
 			return checkScheme(req.URL)
