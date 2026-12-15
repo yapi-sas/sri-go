@@ -31,6 +31,7 @@ func TestIsPublic_RefusesEveryAddressInsideTheDeployment(t *testing.T) {
 		"224.0.0.1", "239.255.255.250",
 		"240.0.0.1", "255.255.255.255",
 		"::", "::1",
+		"::a00:1", "::a9fe:a9fe", "::7f00:1", "::ffff:ffff", // IPv4-compatible: 10.0.0.1, 169.254.169.254, 127.0.0.1, edge
 		"::ffff:10.20.30.40", "::ffff:127.0.0.1", "::ffff:169.254.169.254",
 		"64:ff9b::a00:3",
 		"64:ff9b:1::1",
@@ -70,6 +71,7 @@ func TestIsPublic_AcceptsOrdinaryInternetAddresses(t *testing.T) {
 		"198.17.255.255", "198.20.0.1",
 		"223.255.255.254",
 		"::ffff:8.8.8.8",
+		"::1:0:0", // just past ::/96
 		"2606:4700:4700::1111", "2001:200::1", "2003::1", "fbff::1",
 	}
 	for _, s := range public {
