@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<factura id="comprobante" version="2.1.0">
+  <infoTributaria>
+    <ambiente>1</ambiente>
+    <tipoEmision>1</tipoEmision>
+    <razonSocial>EMPRESA DE EJEMPLO S.A.S.</razonSocial>
+    <nombreComercial>TIENDA DE EJEMPLO</nombreComercial>
+    <ruc>1790000001001</ruc>
+    <claveAcceso>0404202601179000000100110010010000000010000000111</claveAcceso>
+    <codDoc>01</codDoc>
+    <estab>001</estab>
+    <ptoEmi>001</ptoEmi>
+    <secuencial>000000001</secuencial>
+    <dirMatriz>AV. FICTICIA N10-20 Y CALLE INVENTADA, QUITO</dirMatriz>
+  </infoTributaria>
+  <infoFactura>
+    <fechaEmision>04/04/2026</fechaEmision>
+    <dirEstablecimiento>AV. FICTICIA N10-20 Y CALLE INVENTADA, QUITO</dirEstablecimiento>
+    <obligadoContabilidad>NO</obligadoContabilidad>
+    <tipoIdentificacionComprador>05</tipoIdentificacionComprador>
+    <razonSocialComprador>CLIENTE DE EJEMPLO</razonSocialComprador>
+    <identificacionComprador>1711111110</identificacionComprador>
+    <direccionComprador>CALLE INVENTADA 456, QUITO</direccionComprador>
+    <totalSinImpuestos>30.00</totalSinImpuestos>
+    <totalDescuento>1.00</totalDescuento>
+    <totalConImpuestos>
+      <totalImpuesto>
+        <codigo>2</codigo>
+        <codigoPorcentaje>4</codigoPorcentaje>
+        <descuentoAdicional>0.00</descuentoAdicional>
+        <baseImponible>30.00</baseImponible>
+        <valor>4.50</valor>
+      </totalImpuesto>
+    </totalConImpuestos>
+    <propina>0.00</propina>
+    <importeTotal>34.50</importeTotal>
+    <moneda>DOLAR</moneda>
+    <pagos>
+      <pago>
+        <formaPago>01</formaPago>
+        <total>34.50</total>
+      </pago>
+    </pagos>
+  </infoFactura>
+  <detalles>
+    <detalle>
+      <codigoPrincipal>SERV-001</codigoPrincipal>
+      <descripcion>Servicio de prueba</descripcion>
+      <cantidad>2.000000</cantidad>
+      <precioUnitario>15.500000</precioUnitario>
+      <descuento>1.00</descuento>
+      <precioTotalSinImpuesto>30.000000</precioTotalSinImpuesto>
+      <impuestos>
+        <impuesto>
+          <codigo>2</codigo>
+          <codigoPorcentaje>4</codigoPorcentaje>
+          <tarifa>15.00</tarifa>
+          <baseImponible>30.000000</baseImponible>
+          <valor>4.50</valor>
+        </impuesto>
+      </impuestos>
+    </detalle>
+  </detalles>
+  <infoAdicional>
+    <campoAdicional nombre="Email">cliente@example.com</campoAdicional>
+  </infoAdicional>
+</factura>

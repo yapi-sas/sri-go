@@ -1,0 +1,16 @@
+# Signing certificates and keys never belong in the repository.
+*.p12
+*.pfx
+*.pem
+*.key
+*.crt
+*.cer
+
+# Output of the example
+/ride.pdf
+/factura-firmada.xml
+*.pdf
+
+coverage.out
+.env
+.env.*

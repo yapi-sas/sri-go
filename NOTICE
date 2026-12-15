@@ -1,0 +1,30 @@
+sri-go
+Copyright 2026 YAPI S.A.S.
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+--------------------------------------------------------------------------
+XAdES-BES signature
+
+The firma package signs with github.com/yapi-sas/go-xades-sri, a fork of
+goxades_sri (https://github.com/digitalautonomy/goxades_sri), which adapts
+goxades (https://github.com/artemkunich/goxades) to the requirements of
+Ecuador's SRI. goxades, goxades_sri and the fork are licensed under the
+Apache License, Version 2.0.
+
+--------------------------------------------------------------------------
+Fonts embedded in the ride package
+
+Inter
+  Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+  Licensed under the SIL Open Font License, Version 1.1:
+  ride/fonts/Inter-OFL.txt
+
+JetBrains Mono
+  Copyright 2020 The JetBrains Mono Project Authors
+  (https://github.com/JetBrains/JetBrainsMono)
+  Licensed under the SIL Open Font License, Version 1.1:
+  ride/fonts/JetBrainsMono-OFL.txt
+
+The fonts are embedded unmodified. Their license applies to the font files,
+not to the rest of this product.

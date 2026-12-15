@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<notaCredito id="comprobante" version="1.1.0">
+  <infoTributaria>
+    <ambiente>1</ambiente>
+    <tipoEmision>1</tipoEmision>
+    <razonSocial>EMPRESA DE EJEMPLO S.A.S.</razonSocial>
+    <ruc>1790000001001</ruc>
+    <claveAcceso>0404202604179000000100110010010000000010000000110</claveAcceso>
+    <codDoc>04</codDoc>
+    <estab>001</estab>
+    <ptoEmi>001</ptoEmi>
+    <secuencial>000000001</secuencial>
+    <dirMatriz>AV. FICTICIA N10-20 Y CALLE INVENTADA, QUITO</dirMatriz>
+  </infoTributaria>
+  <infoNotaCredito>
+    <fechaEmision>04/04/2026</fechaEmision>
+    <dirEstablecimiento>AV. FICTICIA N10-20 Y CALLE INVENTADA, QUITO</dirEstablecimiento>
+    <tipoIdentificacionComprador>05</tipoIdentificacionComprador>
+    <razonSocialComprador>CLIENTE DE EJEMPLO</razonSocialComprador>
+    <identificacionComprador>1711111110</identificacionComprador>
+    <obligadoContabilidad>NO</obligadoContabilidad>
+    <codDocModificado>01</codDocModificado>
+    <numDocModificado>001-001-000000005</numDocModificado>
+    <fechaEmisionDocSustento>01/04/2026</fechaEmisionDocSustento>
+    <totalSinImpuestos>100.00</totalSinImpuestos>
+    <valorModificacion>115.00</valorModificacion>
+    <moneda>DOLAR</moneda>
+    <totalConImpuestos>
+      <totalImpuesto>
+        <codigo>2</codigo>
+        <codigoPorcentaje>4</codigoPorcentaje>
+        <baseImponible>100.00</baseImponible>
+        <valor>15.00</valor>
+      </totalImpuesto>
+    </totalConImpuestos>
+    <motivo>Devolución de mercadería</motivo>
+  </infoNotaCredito>
+  <detalles>
+    <detalle>
+      <codigoInterno>PROD-001</codigoInterno>
+      <descripcion>Producto devuelto</descripcion>
+      <cantidad>1.000000</cantidad>
+      <precioUnitario>100.000000</precioUnitario>
+      <descuento>0.00</descuento>
+      <precioTotalSinImpuesto>100.000000</precioTotalSinImpuesto>
+      <impuestos>
+        <impuesto>
+          <codigo>2</codigo>
+          <codigoPorcentaje>4</codigoPorcentaje>
+          <tarifa>15.00</tarifa>
+          <baseImponible>100.000000</baseImponible>
+          <valor>15.00</valor>
+        </impuesto>
+      </impuestos>
+    </detalle>
+  </detalles>
+  <infoAdicional>
+    <campoAdicional nombre="Referencia">NC-2026-001</campoAdicional>
+  </infoAdicional>
+</notaCredito>
