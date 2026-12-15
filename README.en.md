@@ -38,7 +38,7 @@ The API uses the SRI's own Spanish terms (`Emisor`, `Receptor`, `Firmar`,
 go get github.com/yapi-sas/sri-go
 ```
 
-Requires Go 1.26 or later.
+Requires Go 1.26 or later. Build with the latest patch release of your Go version: the library parses XML and certificates that come from outside, and Go patch releases fix security bugs in `crypto/x509`, `net/http` and `encoding/xml`.
 
 ## Full example
 

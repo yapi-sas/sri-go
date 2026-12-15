@@ -34,7 +34,7 @@ Además:
 go get github.com/yapi-sas/sri-go
 ```
 
-Requiere Go 1.26 o posterior.
+Requiere Go 1.26 o posterior. Compila con el último parche de tu versión de Go: la librería procesa XML y certificados que llegan de fuera, y los parches de Go corrigen fallos de seguridad en `crypto/x509`, `net/http` y `encoding/xml`.
 
 ## Ejemplo completo
 
